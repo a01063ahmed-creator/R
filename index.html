@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حكاية عمر</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Reem+Kufi:wght@500;700&family=Montserrat:wght@500;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #ffe5ec, #ffc2d1, #ffb3c6);
+            color: #4a0e17;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* تأثير القلوب المتساقطة */
+        .heart-particle {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            animation: fall linear infinite;
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* 1. شاشة القفل والكيبورد */
+        #lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ffb3c6, #ffc2d1, #ffe5ec);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: all 0.8s ease-in-out;
+        }
+
+        .lock-container {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 360px;
+            border: 2px solid rgba(255, 182, 193, 0.6);
+        }
+
+        .lock-title {
+            font-size: 1.4rem;
+            color: #ff4d6d;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .password-display {
+            width: 100%;
+            height: 50px;
+            background: #fff;
+            border: 2px solid #ffb3c6;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            text-align: center;
+            line-height: 50px;
+            color: #ff4d6d;
+            overflow: hidden;
+        }
+
+        .keyboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .key {
+            background: #fff;
+            border: 1px solid #ffcbd7;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            color: #4a0e17;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: all 0.1s ease;
+            user-select: none;
+        }
+
+        .key:active {
+            background: #ff4d6d;
+            color: white;
+            transform: scale(0.95);
+        }
+
+        .key.heart-btn {
+            background: #ffe5ec;
+            color: #ff4d6d;
+        }
+
+        /* 2. شاشة سماعة الفون الوسيطة */
+        #audio-prompt-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(74, 14, 23, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            opacity: 0;
+            transform: scale(1.1);
+            transition: all 0.6s ease-in-out;
+            pointer-events: none;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .prompt-box {
+            max-width: 400px;
+        }
+
+        .prompt-text {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 10px #ff4d6d, 0 0 20px #ff4d6d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .next-btn {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 15px #ff4d6d, inset 0 0 5px rgba(255,255,255,0.5);
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px #ff4d6d, 0 0 10px #fff;
+        }
+
+        /* 3. المحتوى الرئيسي للموقع */
+        #main-content {
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.8s ease-in-out;
+            width: 90%;
+            max-width: 750px;
+            display: none;
+            z-index: 10;
+            margin: 20px 0;
+        }
+
+        .container {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 35px 25px;
+            box-shadow: 0 10px 30px rgba(255, 77, 109, 0.15);
+            text-align: center;
+            border: 2px solid rgba(255, 182, 193, 0.4);
+        }
+
+        /* نيون التايتل بالإنجليزي مع الخاتم */
+        .main-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 0 8px #ff4d6d, 0 0 15px #ff4d6d, 0 0 30px #ff4d6d;
+            margin-bottom: 10px;
+            display: inline-block;
+            direction: ltr;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        /* العداد */
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .time-box {
+            background: #ff4d6d;
+            color: white;
+            padding: 12px;
+            border-radius: 15px;
+            min-width: 75px;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.25);
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.6rem;
+            font-weight: bold;
+        }
+
+        .time-box label {
+            font-size: 0.8rem;
+        }
+
+        /* معرض الصور المتناسق بفواصل قلوب وأسماء جانبية */
+        .gallery-section {
+            margin: 30px 0;
+        }
+
+        .gallery-title {
+            font-size: 1.3rem;
+            color: #ff4d6d;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .grid-gallery {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .photo-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* أسامي لكل جانب بصيغة مميزة */
+        .name-tag {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #ff4d6d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .photo-card {
+            background: white;
+            padding: 6px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: scale(1.04) rotate(1deg);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .gallery-heart {
+            font-size: 1.8rem;
+            color: #ff4d6d;
+            animation: pulse 1.2s infinite;
+            user-select: none;
+            margin-top: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(0.9); }
+        }
+
+        /* قسم الفيديو */
+        .video-section {
+            margin: 30px 0;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(255, 77, 109, 0.2);
+            border: 3px solid white;
+        }
+
+        .video-wrapper video {
+            width: 100%;
+            display: block;
+        }
+
+        /* العبارة المميزة والرسالة المكتوبة */
+        .quote-banner {
+            background: linear-gradient(to right, #ffe5ec, #ffcbd7, #ffe5ec);
+            padding: 12px;
+            border-radius: 15px;
+            font-size: 1.05rem;
+            color: #4a0e17;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        .love-letter {
+            font-size: 1.15rem;
+            line-height: 1.9;
+            color: #5c1321;
+            min-height: 80px;
+            margin-top: 20px;
+            text-align: justify;
+        }
+
+        /* فوتر النيون المطور الجذاب */
+        footer {
+            margin-top: 30px;
+            padding: 10px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .developer-neon {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 5px #ff4d6d, 0 0 10px #ff4d6d, 0 0 20px #ff4d6d;
+            background: rgba(74, 14, 23, 0.8);
+            padding: 8px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.5);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="./music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="lock-screen">
+        <div class="lock-container">
+            <div class="lock-title">أدخلي رمز المرور الخاص بكِ 🔒</div>
+            <div class="password-display" id="pass-display"></div>
+            
+            <div class="keyboard">
+                <div class="key" onclick="pressKey('1')">1</div>
+                <div class="key" onclick="pressKey('2')">2</div>
+                <div class="key" onclick="pressKey('3')">3</div>
+                <div class="key" onclick="pressKey('4')">4</div>
+                <div class="key" onclick="pressKey('5')">5</div>
+                <div class="key" onclick="pressKey('6')">6</div>
+                <div class="key" onclick="pressKey('7')">7</div>
+                <div class="key" onclick="pressKey('8')">8</div>
+                <div class="key" onclick="pressKey('9')">9</div>
+                <div class="key heart-btn" onclick="pressKey('❤️')">❤️</div>
+                <div class="key" onclick="pressKey('0')">0</div>
+                <div class="key heart-btn" onclick="clearPass()">مسح</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="audio-prompt-screen">
+        <div class="prompt-box">
+            <div class="prompt-text">علّي سماعة الفون على آخرها كدا... 🎧❤</div>
+            <button class="next-btn" onclick="startEverything()">Next</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="container">
+            <div>
+                <h1 class="main-title">Ahmed 💍 Rodina</h1>
+            </div>
+            <p class="subtitle">كل ثانية معاكي هي حكاية جديدة وعمر بيتولد من جديد 💖</p>
+
+            <div class="countdown-container">
+                <div class="time-box">
+                    <span id="days">00</span>
+                    <label>أيام</label>
+                </div>
+                <div class="time-box">
+                    <span id="hours">00</span>
+                    <label>ساعات</label>
+                </div>
+                <div class="time-box">
+                    <span id="minutes">00</span>
+                    <label>دقائق</label>
+                </div>
+                <div class="time-box">
+                    <span id="seconds">00</span>
+                    <label>ثواني</label>
+                </div>
+            </div>
+
+            <div class="gallery-section">
+                <div class="gallery-title">حكايات متصورة 📸</div>
+                
+                <div class="grid-gallery">
+                    <div class="photo-wrapper">
+                        <span class="name-tag">Ahmed</span>
+                        <div class="photo-card"><img src="./ahmed1.jpg" alt="Ahmed"></div>
+                    </div>
+                    <div class="gallery-heart">❤️</div>
+                    <div class="photo-wrapper">
+                        <span class="name-tag">Rodina</span>
+                        <div class="photo-card"><img src="./rodnia1.jpg" alt="Rodina"></div>
+                    </div>
+                </div>
+
+                <div class="grid-gallery">
+                    <div class="photo-wrapper">
+                        <span class="name-tag">Ahmed</span>
+                        <div class="photo-card"><img src="./ahmed2.jpg" alt="Ahmed"></div>
+                    </div>
+                    <div class="gallery-heart">❤️</div>
+                    <div class="photo-wrapper">
+                        <span class="name-tag">Rodina</span>
+                        <div class="photo-card"><img src="./rodnia2.jpg" alt="Rodina"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="video-section">
+                <div class="gallery-title">سأظل أحبك للأبد 🎥</div>
+                <div class="video-wrapper">
+                    <video id="my-video" controls muted loop>
+                        <source src="./video.mp4" type="video/mp4">
+                        متصفحك لا يدعم تشغيل الفيديو.
+                    </video>
+                </div>
+            </div>
+
+            <div class="quote-banner">
+                "الطريق صعب علينا بس مش ع ربنا اكيد.. بدأنا الطريق سوا وهننهيه سوا 😍"
+            </div>
+
+            <hr style="border: 0; height: 1px; background: linear-gradient(to right, transparent, #ffb3c6, transparent); margin: 25px 0;">
+
+            <div class="love-letter" id="typewriter"></div>
+
+            <div id="final-closure" style="margin-top: 30px; font-size: 1.3rem; font-weight: bold; color: #ff4d6d; line-height: 2; opacity: 0; transition: opacity 1s ease-in-out;">
+                أحبك كتير يقطتي ❤ <br>
+                سوا سوا يرودي 😍 <br>
+                سوا سوا يحمودي 💚
+            </div>
+        </div>
+
+        <footer>
+            <div class="developer-neon">مطور الموقع: Ahmed Abdallah</div>
+        </footer>
+    </div>
+
+    <script>
+        const correctPassword = "02062009";
+        let enteredPassword = "";
+
+        function pressKey(num) {
+            if (num === '❤️') return;
+            if (enteredPassword.length < 8) {
+                enteredPassword += num;
+                document.getElementById("pass-display").innerText = "* ".repeat(enteredPassword.length);
+                
+                if (enteredPassword === correctPassword) {
+                    showAudioPrompt();
+                } else if (enteredPassword.length === 8) {
+                    setTimeout(() => {
+                        alert("رمز المرور غير صحيح البتة 💔");
+                        clearPass();
+                    }, 200);
+                }
+            }
+        }
+
+        function clearPass() {
+            enteredPassword = "";
+            document.getElementById("pass-display").innerText = "";
+        }
+
+        function showAudioPrompt() {
+            const lockScreen = document.getElementById("lock-screen");
+            const promptScreen = document.getElementById("audio-prompt-screen");
+            
+            lockScreen.style.opacity = "0";
+            lockScreen.style.transform = "scale(0.9)";
+            
+            setTimeout(() => {
+                lockScreen.style.display = "none";
+                promptScreen.style.pointerEvents = "auto";
+                promptScreen.style.opacity = "1";
+                promptScreen.style.transform = "scale(1)";
+            }, 800);
+        }
+
+        function startEverything() {
+            const promptScreen = document.getElementById("audio-prompt-screen");
+            const mainContent = document.getElementById("main-content");
+            const audio = document.getElementById("bg-music");
+            const video = document.getElementById("my-video");
+            
+            audio.volume = 1.0; 
+            audio.play().catch(error => console.log("Audio play error"));
+            video.play().catch(error => console.log("Video play error"));
+
+            promptScreen.style.opacity = "0";
+            promptScreen.style.transform = "translateY(-100vh)";
+            
+            setTimeout(() => {
+                promptScreen.style.display = "none";
+                mainContent.style.display = "block";
+                document.body.style.overflow = "auto";
+                setTimeout(() => {
+                    mainContent.style.opacity = "1";
+                    mainContent.style.transform = "scale(1)";
+                    typeWriter();
+                }, 50);
+            }, 600);
+        }
+
+        // العداد التصاعدي من يوم وقفة عرفة (5 يونيو 2026)
+        const startDate = new Date("June 5, 2026 00:00:00").getTime();
+
+        function updateCounter() {
+            const now = new Date().getTime();
+            const difference = now - startDate;
+
+            const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+            document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+            document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+            document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        // الرسالة الرومانسية
+        const message = "تعرفي؟ تاريخ ارتباطنا الحقيقي ماكنش مجرد يوم في النتيجة.. أنا اعتبرت نفسي ارتبطت بيكي وحبيتك من أول مرة كلمتك فيها! ⏳❤️ أول مرة في حياتي كلها أحس إني مشدود لحد بالطريقة دي، أول مرة أحس بالشعور الغريب ده اللي عمره ما مر عليا ولا كنت أعرفه.. بس في اللحظة دي بالذات، اكتشفت إني وقعت على وشي في حب أجمل وأحلى وأرق واحدة شافتها عيني في الدنيا كلها. 🌸✨ انتي مابقتيش شخص عادى في حياتي, ولا مجرد حد بكلمه في يومي وخلاص.. انتي بقيتي احتياجي اليومي حرفياً! 🌟 اليوم اللي مش بكلمك فيه بحس إني تايه وضايع، ببقى عامل زي المدمن اللي ناقصاه جرعته اللي بتخليه يعيش. 🥺 لدرجة إن كل ما بفتكر خوفك عليا -اللي كنتي بتحاولي تخبيه ومش حابة تبينيه قبل ما أعترفلك بحبي- بحس إني ملكت الكون كله باللي فيه! 🌍👑 بحس إن ربنا طبطب على قلبي وبعتلي أغلى هدية في حياتي.. اداني واحدة بتخاف عليا وبتحبني من قلبها. 🎁 وعشان كده، أنا بوعدك قدام ربنا إني هكون قد كل كلمة قلتها ليكي، زي ما انتي دايماً قد كل وعد وكلمة بتقوليها ليا. 🙏❤️ أنا شايف وعارف ومقدر كل حاجة غلط كنتي بتعمليها وبطلتيها ونزلتي عنها عشان خاطري وعشاني، بس لمجرد إني قلتلك بلاش.. دي عندي بالدنيا كلها وتخليني أشيلك فوق راسي العمر كله. 👑💞 الطريق ممكن يكون صعب علينا، بس مش صعب على ربنا أكيد.. بدأنا الطريق ده سوا، وبإذن الله هنكمله وننهيه سوا.. ومع بعض لآخر العمر والرحلة. 😍 تعالي نبدأ من جديد وكل ثانية وانتي معايا وجنبي وفي قلبي يا أغلى من عمري كله. 💍 غرقان فيكي ومكتفي بيكي لآخر يوم في عمري. 💖";
+        
+        let index = 0;
+        function typeWriter() {
+            if (index < message.length) {
+                document.getElementById("typewriter").innerHTML += message.charAt(index);
+                index++;
+                setTimeout(typeWriter, 45); 
+            } else {
+                setTimeout(() => {
+                    const closure = document.getElementById("final-closure");
+                    closure.style.opacity = "1";
+                }, 500);
+            }
+        }
+
+        // تأثير القلوب المتساقطة
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's'; 
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px'; 
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+        setInterval(createHeart, 350); 
+    </script>
+</body>
+</html>
